@@ -1,4 +1,4 @@
-# 📇 Cadastro de Contatos
+# Cadastro de Contatos
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.0-092E20?logo=django&logoColor=white)
@@ -6,7 +6,7 @@
 
 Aplicação web em Django para cadastrar e gerenciar contatos telefônicos (CRUD completo), desenvolvida na disciplina de Engenharia de Software I.
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 - Listagem de contatos com código do país, nome, sobrenome, telefone e marcação de favorito
 - Cadastro e edição com formulários Django (`ModelForm` + `django-crispy-forms` com Bootstrap 5)
@@ -14,7 +14,7 @@ Aplicação web em Django para cadastrar e gerenciar contatos telefônicos (CRUD
 - Mensagens de sucesso e erro para cada operação
 - Gerenciamento também pelo Django Admin
 
-## 🚀 Como executar
+## Como executar
 
 ### Opção 1 — script automático
 
@@ -44,7 +44,7 @@ Acesse `http://127.0.0.1:8000/contato/`.
 
 Em desenvolvimento o projeto funciona sem configuração. Para produção, defina `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` e `DJANGO_ALLOWED_HOSTS` (veja `event-calendar/.env.example`).
 
-## 🗂 Estrutura
+## Estrutura
 
 ```
 event-calendar/
@@ -54,6 +54,6 @@ event-calendar/
 └── requirements.txt
 ```
 
-## 👤 Autor
+## Autor
 
 **Fábio Valeriano** — [github.com/fabiovaleriano013](https://github.com/fabiovaleriano013)
