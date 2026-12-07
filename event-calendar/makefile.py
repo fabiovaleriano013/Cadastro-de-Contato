@@ -1,82 +1,87 @@
-import subprocess
+"""Script de configuração rápida do projeto (Windows, Linux e macOS).
+
+Cria o ambiente virtual, instala as dependências, aplica as migrações,
+cria um superusuário e inicia o servidor de desenvolvimento.
+
+Uso:
+    python makefile.py
+
+A senha do superusuário é lida da variável de ambiente
+DJANGO_SUPERUSER_PASSWORD; se ela não existir, o script pergunta no terminal.
+"""
+
+import getpass
 import os
+import subprocess
 import sys
-import webbrowser
 import time
+import webbrowser
 
-# Define the virtual environment directory and requirements file
-VENV_DIR = 'venv'
-REQUIREMENTS_FILE = 'requirements.txt'
+VENV_DIR = "venv"
+REQUIREMENTS_FILE = "requirements.txt"
+BIN_DIR = "Scripts" if os.name == "nt" else "bin"
 
-# Superuser credentials
-SUPERUSER_USERNAME = 'admin'
-SUPERUSER_EMAIL = 'admin@example.com'
-SUPERUSER_PASSWORD = '123'
+SUPERUSER_USERNAME = os.environ.get("DJANGO_SUPERUSER_USERNAME", "admin")
+SUPERUSER_EMAIL = os.environ.get("DJANGO_SUPERUSER_EMAIL", "admin@example.com")
+
+
+def venv_exe(name):
+    return os.path.join(VENV_DIR, BIN_DIR, name)
+
 
 def create_venv():
-    """Create a virtual environment."""
+    """Cria o ambiente virtual, se ainda não existir."""
     if not os.path.exists(VENV_DIR):
-        print("Creating virtual environment...")
-        subprocess.run([sys.executable, '-m', 'venv', VENV_DIR])
+        print("Criando ambiente virtual...")
+        subprocess.run([sys.executable, "-m", "venv", VENV_DIR], check=True)
     else:
-        print("Virtual environment already exists.")
+        print("Ambiente virtual já existe.")
+
 
 def install_requirements():
-    """Install requirements from requirements.txt."""
-    print("Installing dependencies from requirements.txt...")
-    subprocess.run([os.path.join(VENV_DIR, 'Scripts', 'pip'), 'install', '-r', REQUIREMENTS_FILE])
+    """Instala as dependências do requirements.txt."""
+    print("Instalando dependências...")
+    subprocess.run([venv_exe("pip"), "install", "-r", REQUIREMENTS_FILE], check=True)
+
+
+def migrate():
+    """Cria as tabelas do banco de dados."""
+    print("Aplicando migrações...")
+    subprocess.run([venv_exe("python"), "manage.py", "migrate"], check=True)
+
 
 def create_superuser():
-    """Create a Django superuser."""
-    print("Creating superuser...")
-    
-    # Use subprocess to run the createsuperuser command
-    command = [
-        os.path.join(VENV_DIR, 'Scripts', 'python'),
-        'manage.py',
-        'createsuperuser',
-        '--noinput',  # Avoid interactive input
-        '--username', SUPERUSER_USERNAME,
-        '--email', SUPERUSER_EMAIL
-    ]
-    
-    # Run the command to create the superuser
-    subprocess.run(command)
-    
-    # Set the superuser's password
-    subprocess.run([
-        os.path.join(VENV_DIR, 'Scripts', 'python'),
-        'manage.py',
-        'shell',
-        '-c', f"from django.contrib.auth.models import User; user = User.objects.get(username='{SUPERUSER_USERNAME}'); user.set_password('{SUPERUSER_PASSWORD}'); user.save()"
-    ])
+    """Cria o superusuário (ignora se já existir)."""
+    password = os.environ.get("DJANGO_SUPERUSER_PASSWORD") or getpass.getpass(
+        f"Senha para o superusuário '{SUPERUSER_USERNAME}': "
+    )
+    env = {**os.environ, "DJANGO_SUPERUSER_PASSWORD": password}
+    print("Criando superusuário...")
+    subprocess.run(
+        [
+            venv_exe("python"), "manage.py", "createsuperuser", "--noinput",
+            "--username", SUPERUSER_USERNAME, "--email", SUPERUSER_EMAIL,
+        ],
+        env=env,
+    )
+
 
 def run_django_server():
-    """Run the Django development server."""
-    print("Running Django server...")
-    server_process = subprocess.Popen([os.path.join(VENV_DIR, 'Scripts', 'python'), 'manage.py', 'runserver'])
-
-    # Wait for the server to start (give it some time)
+    """Inicia o servidor e abre o navegador."""
+    print("Iniciando o servidor Django...")
+    server_process = subprocess.Popen([venv_exe("python"), "manage.py", "runserver"])
     time.sleep(5)
-    
-    # Open the URL in the browser after the server starts
-    webbrowser.open("http://127.0.0.1:8000/admin/")
-
-    # Wait for the server to start (give it some time)
-    time.sleep(10)
-
-    # Open the URL in the browser after the server starts
     webbrowser.open("http://127.0.0.1:8000")
-
-    # Keep the server running
     server_process.wait()
+
 
 def main():
     create_venv()
     install_requirements()
+    migrate()
     create_superuser()
     run_django_server()
-    print("Server is running. Visit http://127.0.0.1:8000/admin/ login and open http://127.0.0.1:8000 in your browser.")
+
 
 if __name__ == "__main__":
     main()
